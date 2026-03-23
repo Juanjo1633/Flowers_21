@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flores Amarillas 🌻</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    overflow: hidden;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Canvas fondo */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+}
+
+/* Contenedor centrado */
+#container {
+    position: relative;
+    z-index: 1;
+    background: rgba(255,255,255,0.9);
+    padding: 25px;
+    border-radius: 20px;
+    text-align: center;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+/* Mejora en móviles */
+@media (max-width: 500px) {
+    h2 {
+        font-size: 1.5em;
+    }
+
+    p {
+        font-size: 1em;
+    }
+}
+
+/* Botones */
+button {
+    margin: 10px;
+    padding: 12px 20px;
+    border: 2px solid rgba(255, 193, 7, 0.6);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(5px);
+    color: #5d4037;
+    font-size: 1.1em;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* Hover bonito */
+button:hover {
+    background: #ffca28;
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 20px rgba(255, 193, 7, 0.4);
+}
+
+/* Botón SI */
+#btnSi {
+    border: 2px solid #ffd54f;
+    background: linear-gradient(135deg, #fff8e1, #ffe082);
+}
+
+/* Botón NO */
+#btnNo {
+    background: linear-gradient(135deg, #ef5350, #e53935);
+    color: white;
+    border: none;
+}
+
+/* Click */
+button:active {
+    transform: scale(0.95);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div id="container">
+    <h2 id="titulo">🌻 Tengo algo para ti...</h2>
+    <p id="texto">¿Quieres ver algo especial?</p>
+    <div id="opciones">
+        <button id="btnSi" onclick="siguiente()">Sí 💛</button>
+        <button id="btnNo" onclick="crecerSi()">No ❌</button>
+    </div>
+</div>
+
+<script>
+/* BOTONES */
+let paso = 0;
+let tamañoSi = 16;
+
+function crecerSi() {
+    tamañoSi += 8;
+    const btnSi = document.getElementById("btnSi");
+    btnSi.style.fontSize = tamañoSi + "px";
+}
+
+function siguiente() {
+    paso++;
+
+    const titulo = document.getElementById("titulo");
+    const texto = document.getElementById("texto");
+    const opciones = document.getElementById("opciones");
+
+    if (paso === 1) {
+        titulo.innerText = "🌼 Sabías algo...";
+        texto.innerText = "Las flores amarillas significan alegría y cariño 💛";
+        opciones.innerHTML = `<button onclick="siguiente()">Seguir</button>`;
+    }
+    else if (paso === 2) {
+        titulo.innerText = "🌻 Pero hay algo más...";
+        texto.innerText = "También representan a alguien especial...";
+        opciones.innerHTML = `<button onclick="siguiente()">Continuar</button>`;
+    }
+    else if (paso === 3) {
+        titulo.innerText = "✨ Y esa persona eres tú";
+        texto.innerText = "Iluminas todo como el sol ☀️";
+        opciones.innerHTML = `<button onclick="final()">Ver sorpresa 🎁</button>`;
+    }
+}
+
+function final() {
+    document.getElementById("titulo").innerText = "💛 Para ti...";
+    document.getElementById("texto").innerText =
+        "Hoy te regalo estas flores amarillas 🌻✨\n\nPorque eres muy especial 💫";
+    document.getElementById("opciones").innerHTML = "";
+}
+
+/* CANVAS FLORES */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+
+let flores = [];
+
+function crearFlor() {
+    return {
+        x: Math.random() * canvas.width,
+        y: -20,
+        size: 10 + Math.random() * 10,
+        speed: 1 + Math.random() * 2,
+        rot: Math.random() * Math.PI
+    };
+}
+
+function dibujarFlor(flor) {
+    ctx.save();
+    ctx.translate(flor.x, flor.y);
+    ctx.rotate(flor.rot);
+
+    for (let i = 0; i < 8; i++) {
+        ctx.rotate(Math.PI / 4);
+        ctx.beginPath();
+        ctx.arc(0, flor.size, flor.size / 2, 0, Math.PI * 2);
+        ctx.fillStyle = "#FFD54F";
+        ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.arc(0, 0, flor.size / 2, 0, Math.PI * 2);
+    ctx.fillStyle = "#FB8C00";
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function animar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    flores.forEach((flor, i) => {
+        flor.y += flor.speed;
+        flor.rot += 0.01;
+        dibujarFlor(flor);
+
+        if (flor.y > canvas.height) {
+            flores.splice(i, 1);
+        }
+    });
+
+    requestAnimationFrame(animar);
+}
+
+setInterval(() => {
+    flores.push(crearFlor());
+}, 300);
+
+animar();
+
+window.addEventListener("resize", resizeCanvas);
+</script>
+
+</body>
+</html>
